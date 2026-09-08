@@ -37,7 +37,7 @@ app.get("/", (req, res) => {
 app.use("/api/tasks", taskRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/workspaces", workspaceRoutes);
-app.use("/api/activities", activityRoutes);
+
 app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
