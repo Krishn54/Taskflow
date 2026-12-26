@@ -1,261 +1,374 @@
+
 import { useEffect, useState } from "react";
+import {
+  UserRound,
+  Mail,
+  CalendarDays,
+  Pencil,
+  Check,
+  X,
+  Loader2,
+  ShieldCheck,
+  Settings,
+} from "lucide-react";
+
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import api from "../services/api";
 
 export default function ProfilePage() {
-const [user, setUser] = useState(null);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
-const [editing, setEditing] = useState(false);
-const [name, setName] = useState("");
-const [saving, setSaving] = useState(false);
-const [success, setSuccess] = useState("");
-useEffect(() => {
-  const fetchProfile = async () => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const response = await api.get("/users/profile");
+
+        setUser(response.data.user);
+        setName(response.data.user.name);
+      } catch (error) {
+        console.error("Profile fetch error:", error);
+
+        setError(
+          error.response?.data?.message ||
+            "Failed to load profile"
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, []);
+
+  const handleUpdateProfile = async (e) => {
+    e.preventDefault();
+
+    if (!name.trim()) {
+      setError("Name is required");
+      return;
+    }
+
     try {
-      const response = await api.get("/users/profile");
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      const response = await api.patch(
+        "/users/profile",
+        {
+          name: name.trim(),
+        }
+      );
 
       setUser(response.data.user);
       setName(response.data.user.name);
+      setEditing(false);
+
+      setSuccess("Profile updated successfully.");
     } catch (error) {
-      console.error("Profile fetch error:", error);
+      console.error("Update profile error:", error);
 
       setError(
         error.response?.data?.message ||
-          "Failed to load profile"
+          "Failed to update profile."
       );
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  fetchProfile();
-}, []);
-const handleUpdateProfile = async (e) => {
-  e.preventDefault();
-
-  if (!name.trim()) {
-    setError("Name is required");
-    return;
-  }
-
-  try {
-    setSaving(true);
+  const handleCancel = () => {
+    setName(user.name);
+    setEditing(false);
     setError("");
     setSuccess("");
+  };
 
-    const response = await api.patch(
-      "/users/profile",
-      {
-        name: name.trim()
-      }
-    );
-
-    setUser(response.data.user);
-    setName(response.data.user.name);
-    setEditing(false);
-
-    setSuccess("Profile updated successfully.");
-  } catch (error) {
-    console.error("Update profile error:", error);
-
-    setError(
-      error.response?.data?.message ||
-        "Failed to update profile."
-    );
-  } finally {
-    setSaving(false);
-  }
-};
   return (
-    <div className="flex min-h-screen flex-col bg-paper">
+    <div className="flex min-h-screen flex-col bg-[#09090F]">
       <Navbar />
 
       <main className="flex-1">
-        {/* Header */}
-        <section className="mx-auto max-w-6xl px-6 py-12">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Profile
-          </h1>
 
-          <p className="mt-3 max-w-md text-base leading-relaxed text-ink/65 sm:text-lg">
-            Manage your account details and preferences.
-          </p>
+        {/* Page Header */}
+        <section className="border-b border-white/5 bg-[#0D0D16]">
+          <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-400">
+                <UserRound size={22} />
+              </div>
+
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Profile
+                </h1>
+
+                <p className="mt-1 text-sm text-slate-400">
+                  Manage your account details and information.
+                </p>
+              </div>
+            </div>
+          </div>
         </section>
 
-        {/* Profile Card */}
-        <section className="border-t border-ink/5 bg-surface">
-  <div className="mx-auto max-w-6xl px-6 py-16">
-    <div className="rounded-lg border border-ink/10 bg-white p-8 shadow-card">
-      <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-        Account Information
-      </h2>
+        {/* Main Content */}
+        <section className="mx-auto max-w-7xl px-6 py-12 sm:px-8">
+          <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
 
-      {loading && (
-        <p className="mt-6 text-sm text-ink/60">
-          Loading profile...
-        </p>
-      )}
+            {/* Profile Sidebar */}
+            <aside className="h-fit rounded-2xl border border-white/10 bg-[#11111B] p-6">
+              <div className="flex flex-col items-center text-center">
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-linear-to-br from-violet-500 to-indigo-600 text-3xl font-bold text-white shadow-xl shadow-violet-950/30">
+                  {user?.name?.charAt(0).toUpperCase() || "U"}
+                </div>
 
-      {error && (
-        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-          {error}
-        </div>
-      )}
+                <h2 className="mt-4 text-lg font-semibold text-white">
+                  {user?.name || "Your Profile"}
+                </h2>
 
-      {success && (
-        <div className="mt-6 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-          {success}
-        </div>
-      )}
-
-      {user && !loading && (
-        <form
-          onSubmit={handleUpdateProfile}
-          className="mt-6 space-y-5"
-        >
-          <div>
-            <label
-              htmlFor="name"
-              className="text-sm font-semibold text-ink"
-            >
-              Name
-            </label>
-
-            {editing ? (
-              <input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) =>
-                  setName(e.target.value)
-                }
-                className="mt-2 w-full rounded-lg border border-ink/15 bg-white px-4 py-3 text-sm text-ink outline-none focus:border-flow-500 focus:ring-2 focus:ring-flow-500/20"
-              />
-            ) : (
-              <p className="mt-1 text-sm text-ink/70">
-                {user.name}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-ink">
-              Email
-            </p>
-
-            <p className="mt-1 text-sm text-ink/70">
-              {user.email}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-ink">
-              Joined
-            </p>
-
-            <p className="mt-1 text-sm text-ink/70">
-              {user.createdAt
-                ? new Date(
-                    user.createdAt
-                  ).toLocaleDateString("en-US", {
-                    month: "long",
-                    year: "numeric"
-                  })
-                : "—"}
-            </p>
-          </div>
-
-          <div className="flex gap-3 pt-3">
-            {!editing ? (
-              <button
-  type="button"
-  onClick={(e) => {
-    e.preventDefault();
-
-    setName(user.name);
-    setEditing(true);
-    setSuccess("");
-    setError("");
-  }}
-  className="rounded-lg bg-flow-500 px-5 py-2 text-sm font-semibold text-white shadow-card transition hover:bg-flow-600"
->
-  Edit Profile
-</button>
-            ) : (
-              <>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-flow-500 px-5 py-2 text-sm font-semibold text-white shadow-card transition hover:bg-flow-600 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {saving ? "Saving..." : "Save Changes"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setName(user.name);
-                    setEditing(false);
-                    setError("");
-                  }}
-                  className="rounded-lg border border-ink/15 px-5 py-2 text-sm font-semibold text-ink transition hover:bg-paper"
-                >
-                  Cancel
-                </button>
-              </>
-            )}
-          </div>
-        </form>
-      )}
-    </div>
-  </div>
-</section>
-
-        {/* Preferences */}
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Preferences
-          </h2>
-
-          <div className="mt-6 space-y-4">
-            <div className="flex items-center justify-between rounded-lg border border-ink/10 bg-surface p-4">
-              <div>
-                <p className="text-sm font-semibold text-ink">
-                  Dark Mode
+                <p className="mt-1 max-w-full truncate text-sm text-slate-500">
+                  {user?.email || "Account information"}
                 </p>
 
-                <p className="mt-1 text-xs text-ink/50">
-                  Change the appearance of TaskFlow.
-                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400">
+                  <ShieldCheck size={13} />
+                  Account
+                </span>
               </div>
 
-              <button
-                type="button"
-                className="rounded bg-flow-500 px-3 py-1 text-xs font-semibold text-white hover:bg-flow-600"
-              >
-                Toggle
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between rounded-lg border border-ink/10 bg-surface p-4">
-              <div>
-                <p className="text-sm font-semibold text-ink">
-                  Email Notifications
-                </p>
-
-                <p className="mt-1 text-xs text-ink/50">
-                  Manage your notification preferences.
+              <div className="mt-6 border-t border-white/10 pt-5">
+                <p className="text-xs leading-5 text-slate-500">
+                  Keep your account information up to date so your
+                  workspace members can identify you.
                 </p>
               </div>
+            </aside>
 
-              <button
-                type="button"
-                className="rounded bg-flow-500 px-3 py-1 text-xs font-semibold text-white hover:bg-flow-600"
-              >
-                Manage
-              </button>
+            {/* Account Information */}
+            <div className="space-y-6">
+
+              <div className="rounded-2xl border border-white/10 bg-[#11111B] p-6 shadow-xl shadow-black/10 sm:p-8">
+
+                {/* Section Heading */}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="text-xl font-semibold text-white">
+                      Account Information
+                    </h2>
+
+                    <p className="mt-1 text-sm text-slate-500">
+                      View and update your personal details.
+                    </p>
+                  </div>
+
+                  {user && !loading && !editing && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setName(user.name);
+                        setEditing(true);
+                        setSuccess("");
+                        setError("");
+                      }}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-500/20 bg-violet-500/10 px-4 py-2.5 text-sm font-semibold text-violet-400 transition hover:bg-violet-500/20"
+                    >
+                      <Pencil size={15} />
+                      Edit Profile
+                    </button>
+                  )}
+                </div>
+
+                {/* Loading */}
+                {loading && (
+                  <div className="flex items-center gap-3 py-12 text-sm text-slate-400">
+                    <Loader2
+                      size={19}
+                      className="animate-spin text-violet-400"
+                    />
+                    Loading profile...
+                  </div>
+                )}
+
+                {/* Error */}
+                {error && (
+                  <div className="mt-6 rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm text-rose-400">
+                    {error}
+                  </div>
+                )}
+
+                {/* Success */}
+                {success && (
+                  <div className="mt-6 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-400">
+                    {success}
+                  </div>
+                )}
+
+                {/* Profile Form */}
+                {user && !loading && (
+                  <form
+                    onSubmit={handleUpdateProfile}
+                    className="mt-8 space-y-6"
+                  >
+
+                    {/* Name */}
+                    <div>
+                      <label
+                        htmlFor="profile-name"
+                        className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300"
+                      >
+                        <UserRound
+                          size={15}
+                          className="text-slate-500"
+                        />
+                        Full Name
+                      </label>
+
+                      {editing ? (
+                        <input
+                          id="profile-name"
+                          type="text"
+                          value={name}
+                          onChange={(e) =>
+                            setName(e.target.value)
+                          }
+                          placeholder="Enter your name"
+                          className="w-full rounded-xl border border-white/10 bg-[#09090F] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10"
+                        />
+                      ) : (
+                        <div className="rounded-xl border border-white/5 bg-[#09090F]/70 px-4 py-3 text-sm text-slate-200">
+                          {user.name}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Email */}
+                    <div>
+                      <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
+                        <Mail
+                          size={15}
+                          className="text-slate-500"
+                        />
+                        Email Address
+                      </label>
+
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-[#09090F]/70 px-4 py-3">
+                        <span className="truncate text-sm text-slate-400">
+                          {user.email}
+                        </span>
+
+                        <span className="shrink-0 rounded-md border border-white/10 px-2 py-1 text-[10px] font-medium text-slate-500">
+                          Read only
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Joined Date */}
+                    <div>
+                      <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
+                        <CalendarDays
+                          size={15}
+                          className="text-slate-500"
+                        />
+                        Member Since
+                      </label>
+
+                      <div className="rounded-xl border border-white/5 bg-[#09090F]/70 px-4 py-3 text-sm text-slate-400">
+                        {user.createdAt
+                          ? new Date(
+                              user.createdAt
+                            ).toLocaleDateString("en-US", {
+                              month: "long",
+                              year: "numeric",
+                            })
+                          : "—"}
+                      </div>
+                    </div>
+
+                    {/* Edit Actions */}
+                    {editing && (
+                      <div className="flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row">
+                        <button
+                          type="submit"
+                          disabled={saving}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-violet-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/20 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {saving ? (
+                            <>
+                              <Loader2
+                                size={16}
+                                className="animate-spin"
+                              />
+                              Saving...
+                            </>
+                          ) : (
+                            <>
+                              <Check size={16} />
+                              Save Changes
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleCancel}
+                          disabled={saving}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-6 py-3 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+                        >
+                          <X size={16} />
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </form>
+                )}
+              </div>
+
+              {/* Account Settings Information */}
+              <div className="rounded-2xl border border-white/10 bg-[#11111B] p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
+                    <Settings size={19} />
+                  </div>
+
+                  <div>
+                    <h2 className="font-semibold text-white">
+                      Account Settings
+                    </h2>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      Your account preferences.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 rounded-xl border border-white/5 bg-[#09090F]/70 p-4">
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck
+                      size={18}
+                      className="mt-0.5 shrink-0 text-violet-400"
+                    />
+
+                    <div>
+                      <p className="text-sm font-medium text-slate-200">
+                        Account security
+                      </p>
+
+                      <p className="mt-1 text-xs leading-5 text-slate-500">
+                        Your account is protected using authenticated
+                        access. Keep your login credentials secure.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
         </section>
@@ -265,4 +378,3 @@ const handleUpdateProfile = async (e) => {
     </div>
   );
 }
-

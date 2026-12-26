@@ -1,7 +1,9 @@
+const mongoose = require("mongoose");
 const Task = require("../models/Task");
 const Project = require("../models/Project");
 const Workspace = require("../models/Workspace");
 const User = require("../models/User");
+const { redisClient, isRedisReady } = require("../config/redis");
 const {getIO}=require("../socket/socket");
 const logActivity = require("../utils/activityLogger");
 const createNotification = require("../utils/notificationHelper");
@@ -89,39 +91,49 @@ const createTask = async (req, res) => {
       priority: priority || "medium",
       dueDate: dueDate || null
     });
-    
-    await task.populate("assignedTo", "name email");
-    if (assignedTo) {
-  const notification = await createNotification({
-    recipient: assignedTo,
-    sender: req.user,
-    type: "task_assigned",
-    message: `You were assigned a task: "${task.title}"`,
-    task: task._id,
-    project: project._id
-  });
 
-  if (notification) {
-    const io = getIO();
-
-    io.to(`user:${assignedTo}`).emit(
-      "notificationCreated",
-      notification
-    );
+    const cacheKey = `project:${projectId}:tasks`;
+if (isRedisReady()) {
+  try {
+    await redisClient.del(cacheKey);
+  } catch (error) {
+    console.error("Redis cache invalidation failed:", error.message);
   }
+}
+  await task.populate("assignedTo", "name email");
+if (assignedTo) {
+  const notificationQueue = require("../queues/notificationQueue");
+
+  await notificationQueue.add(
+    "task-assigned",
+    {
+      recipient: assignedTo,
+      sender: req.user,
+      type: "task_assigned",
+      message: `You were assigned a task: "${task.title}"`,
+      task: task._id,
+      project: project._id
+    },
+    {
+      jobId: `task-assigned-${task._id}-${assignedTo}`
+    }
+  );
 }
     const io = getIO();
 
-io.to(`workspace:${project.workspace.toString()}`).emit(
-  "taskCreated",
-  task
-);
+
     await logActivity({
      task: task._id,
      user: req.user,
      action: "created",
      details: `Created task "${task.title}"` 
     });
+
+io.to(`workspace:${project.workspace.toString()}`).emit(
+  "taskCreated",
+  task
+);
+
     res.status(201).json({
       message: "Task created successfully",
       task
@@ -137,6 +149,11 @@ io.to(`workspace:${project.workspace.toString()}`).emit(
 const getProjectTasks = async (req, res) => {
   try {
     const { projectId } = req.params;
+    if(!mongoose.Types.ObjectId.isValid(projectId)){
+      return res.status(400).json({
+        message: "Invalid project ID"
+      });
+    }
 
     const project = await Project.findById(projectId);
 
@@ -158,13 +175,37 @@ const getProjectTasks = async (req, res) => {
         message: "You are not a member of this workspace"
       });
     }
+    const cacheKey = `project:${projectId}:tasks`;
+    let cachedTasks = null;
+    if (isRedisReady()) {
+      try{
+        cachedTasks = await redisClient.get(cacheKey);
+      }catch (error) {
+        console.error("Redis cache read failed:", error.message);
+      }
+    }
+    if (cachedTasks) {
+      console.log("Redis cache HIT");
+      return res.status(200).json({
+        tasks: JSON.parse(cachedTasks)
+      });
+    }
+    console.log("Redis cache MISS - fetching from MongoDB ");
 
     const tasks = await Task.find({
-  project: projectId
-})
-  .populate("createdBy", "name email")
-  .populate("assignedTo", "name email")
-  .sort({ status: 1, order: 1 });
+     project: projectId
+     })
+     .populate("createdBy", "name email")
+     .populate("assignedTo", "name email")
+     .sort({ status: 1, order: 1 });
+
+  if (isRedisReady()) {
+  try {
+    await redisClient.setEx(cacheKey, 300, JSON.stringify(tasks));
+  } catch (error) {
+    console.error("Redis cache write failed:", error.message);
+  }
+}
 
     res.status(200).json({
       tasks
@@ -257,7 +298,6 @@ const updateTask = async (req, res) => {
     }
 
     // Validate assigned user
-    // Validate assigned user
 if (assignedTo !== undefined) {
   if (assignedTo === null || assignedTo === "") {
     task.assignedTo = null;
@@ -293,35 +333,10 @@ if (assignedTo !== undefined) {
       task.description = description;
     }
 
-   if (status !== undefined) {
-  const validStatuses = [
-    "todo",
-    "in-progress",
-    "review",
-    "done"
-  ];
-
-  if (!validStatuses.includes(status)) {
-    return res.status(400).json({
-      message: "Invalid task status"
-    });
-  }
-
+ if (status !== undefined) {
   task.status = status;
 }
-    if (priority !== undefined) {
-  const validPriorities = [
-    "low",
-    "medium",
-    "high"
-  ];
-
-  if (!validPriorities.includes(priority)) {
-    return res.status(400).json({
-      message: "Invalid task priority"
-    });
-  }
-
+if (priority !== undefined) {
   task.priority = priority;
 }
 
@@ -330,7 +345,14 @@ if (assignedTo !== undefined) {
     }
 
     await task.save();
-    await task.populate("assignedTo", "name email");
+    const cacheKey = `project:${task.project.toString()}:tasks`;
+if (isRedisReady()) {
+  try {
+    await redisClient.del(cacheKey);
+  } catch (error) {
+    console.error("Redis cache invalidation failed:", error.message);
+  }
+}    await task.populate("assignedTo", "name email");
     const io = getIO();
 
     io.to(`workspace:${project.workspace.toString()}`).emit(
@@ -363,9 +385,19 @@ const deleteTask = async (req, res) => {
 
     const project = await Project.findById(task.project);
 
-    const workspace = await Workspace.findById(
-      project.workspace
-    );
+    if (!project) {
+      return res.status(404).json({
+        message: "Project not found"
+      });
+    }
+
+    const workspace = await Workspace.findById(project.workspace);
+
+    if (!workspace) {
+      return res.status(404).json({
+        message: "Workspace not found"
+      });
+    }
 
     const member = workspace.members.find(
       (member) =>
@@ -378,7 +410,6 @@ const deleteTask = async (req, res) => {
       });
     }
 
-    // Only owner/admin can delete
     if (!["owner", "admin"].includes(member.role)) {
       return res.status(403).json({
         message: "You do not have permission to delete this task"
@@ -387,9 +418,27 @@ const deleteTask = async (req, res) => {
 
     await Task.findByIdAndDelete(taskId);
 
+    const cacheKey = `project:${task.project.toString()}:tasks`;
+
+    if (isRedisReady()) {
+      try {
+        await redisClient.del(cacheKey);
+      } catch (error) {
+        console.error("Redis cache invalidation failed:", error.message);
+      }
+    }
+
+    const io = getIO();
+
+    io.to(`workspace:${project.workspace.toString()}`).emit(
+      "taskDeleted",
+      { taskId }
+    );
+
     res.status(200).json({
       message: "Task deleted successfully"
     });
+
   } catch (error) {
     console.error(error);
 
@@ -398,99 +447,137 @@ const deleteTask = async (req, res) => {
     });
   }
 };
+
 const updateTaskPosition = async (req, res) => {
-try {
-const { taskId } = req.params;
-const { status, order } = req.body;
+  try {
+    const { taskId } = req.params;
+    const { status, order } = req.body;
 
+    // 1. Find task
+    const task = await Task.findById(taskId);
 
-const task = await Task.findById(taskId);
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found"
+      });
+    }
 
-if (!task) {
-  return res.status(404).json({
-    message: "Task not found"
-  });
-}
+    const oldStatus = task.status;
 
-const oldStatus = task.status;
+    // 2. Find project
+    const project = await Project.findById(task.project);
 
-const project = await Project.findById(task.project);
+    if (!project) {
+      return res.status(404).json({
+        message: "Project not found"
+      });
+    }
 
-const workspace = await Workspace.findById(
-  project.workspace
-);
+    // 3. Find workspace
+    const workspace = await Workspace.findById(
+      project.workspace
+    );
 
-const isMember = workspace.members.some(
-  (member) =>
-    member.user.toString() === req.user.toString()
-);
+    if (!workspace) {
+      return res.status(404).json({
+        message: "Workspace not found"
+      });
+    }
 
-if (!isMember) {
-  return res.status(403).json({
-    message: "You are not a member of this workspace"
-  });
-}
+    // 4. Check workspace membership
+    const isMember = workspace.members.some(
+      (member) =>
+        member.user.toString() === req.user.toString()
+    );
 
-if (status !== undefined) {
-  const validStatuses = [
-    "todo",
-    "in-progress",
-    "review",
-    "done"
-  ];
+    if (!isMember) {
+      return res.status(403).json({
+        message: "You are not a member of this workspace"
+      });
+    }
 
-  if (!validStatuses.includes(status)) {
-    return res.status(400).json({
-      message: "Invalid task status"
+    // 5. Validate status
+    if (status !== undefined) {
+      const validStatuses = [
+        "todo",
+        "in-progress",
+        "review",
+        "done"
+      ];
+
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({
+          message: "Invalid task status"
+        });
+      }
+
+      task.status = status;
+    }
+
+    // 6. Validate order
+    if (order !== undefined) {
+      if (!Number.isInteger(order) || order < 0) {
+        return res.status(400).json({
+          message: "Invalid task order"
+        });
+      }
+
+      task.order = order;
+    }
+
+    // 7. Save updated task
+    await task.save();
+
+    // 8. Invalidate Redis cache
+    const cacheKey = `project:${task.project.toString()}:tasks`;
+
+    if (isRedisReady()) {
+      try {
+        await redisClient.del(cacheKey);
+      } catch (error) {
+        console.error(
+          "Redis cache invalidation failed:",
+          error.message
+        );
+      }
+    }
+
+    // 9. Log activity when status changes
+    if (status !== undefined && oldStatus !== status) {
+      await logActivity({
+        task: task._id,
+        user: req.user,
+        action: "status_changed",
+        details: `Changed status from "${oldStatus}" to "${status}"`
+      });
+    }
+
+    // 10. Populate assigned user
+    await task.populate("assignedTo", "name email");
+
+    // 11. Emit real-time update
+    const io = getIO();
+
+    io.to(`workspace:${project.workspace.toString()}`).emit(
+      "taskUpdated",
+      task
+    );
+
+    // 12. Send response
+    return res.status(200).json({
+      message: "Task position updated successfully",
+      task
+    });
+
+  } catch (error) {
+    console.error("Update task position error:", error);
+
+    return res.status(500).json({
+      message: "Server error"
     });
   }
-
-  task.status = status;
-}
-
-if (order !== undefined) {
-  task.order = order;
-}
-
-await task.save();
-
-if (status && oldStatus !== status) {
-  await logActivity({
-    task: task._id,
-    user: req.user,
-    action: "status_changed",
-    details: `Changed status from "${oldStatus}" to "${status}"`
-  });
-}
-
-const io = getIO();
-
-io.to(`workspace:${project.workspace}`).emit(
-  "taskUpdated",
-  {
-    taskId: task._id,
-    status: task.status,
-    order: task.order
-  }
-);
-
-res.status(200).json({
-  message: "Task position updated",
-  task
-});
-
-
-} catch (error) {
-console.error(error);
-
-
-res.status(500).json({
-  message: "Server error"
-});
-
-
-}
 };
+
 
 module.exports = {
   createTask,

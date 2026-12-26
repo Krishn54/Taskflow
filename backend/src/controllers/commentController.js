@@ -1,4 +1,5 @@
 const Comment = require("../models/Comment");
+const { getIO } = require("../socket/socket");
 const Task = require("../models/Task");
 const Project = require("../models/Project");
 const Workspace = require("../models/Workspace");
@@ -46,6 +47,13 @@ const addComment = async (req, res) => {
     });
 
     await comment.populate("user", "name email");
+    // Broadcast the new comment to all users in this workspace.
+getIO()
+  .to(`workspace:${workspace._id}`)
+  .emit("newComment", {
+    taskId,
+    comment,
+  });
 
     await logActivity({
       task: taskId,

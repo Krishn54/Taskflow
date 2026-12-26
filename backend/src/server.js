@@ -1,44 +1,15 @@
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
 const http = require("http");
-const errorHandler = require("./middleware/errorMiddleware");
-const userRoutes = require("./routes/userRoutes");
+const app = require("./app");
+
 const connectDB = require("./config/db");
-const authRoutes = require("./routes/authRoutes");
-const projectRoutes = require("./routes/projectRoutes");
-const taskRoutes = require("./routes/taskRoutes");
-const commentRoutes = require("./routes/commentRoutes");
-const activityRoutes = require("./routes/activityRoutes");
-const notificationRoutes = require("./routes/notificationRoutes");
-const workspaceRoutes = require("./routes/workspaceRoutes");
-const {
-  initializeSocket
-} = require("./socket/socket");
+const { connectRedis } = require("./config/redis");
 
+const { initializeSocket } = require("./socket/socket");
+const { verifyEmailService } = require("./utils/emailService");
+const notificationWorker = require("./workers/notificationWorker");
+const notificationQueue = require("./queues/notificationQueue");
+const notificationQueueEvents = require("./queues/notificationQueueEvents");
 
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-app.use("/api/activities", activityRoutes);
-app.use("/api/comments", commentRoutes);
-app.use(
-  "/api/notifications",
-  notificationRoutes
-);
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.get("/", (req, res) => {
-  res.json({
-    message: "TaskFlow API is running"
-  });
-});
-app.use("/api/tasks", taskRoutes);
-app.use("/api/projects", projectRoutes);
-app.use("/api/workspaces", workspaceRoutes);
-
-app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
 const server = http.createServer(app);
@@ -47,10 +18,51 @@ initializeSocket(server);
 
 const startServer = async () => {
   await connectDB();
+  await connectRedis();
+
+  try {
+    await verifyEmailService();
+  } catch (error) {
+    console.error("Email service unavailable:", error.message);
+  }
 
   server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-});
+    console.log(`Server running on port ${PORT}`);
+  });
 };
 
-startServer();
+startServer().catch((error) => {
+  console.error("Server startup failed:", error);
+  process.exit(1);
+});
+
+let isShuttingDown = false;
+
+const shutdown = async () => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  console.log("Shutting down TaskFlow...");
+
+  try {
+    await new Promise((resolve, reject) => {
+      server.close((error) => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+
+    await notificationWorker.close();
+    await notificationQueueEvents.close();
+    await notificationQueue.close();
+
+    console.log("TaskFlow shutdown completed");
+    process.exit(0);
+  } catch (error) {
+    console.error("Shutdown error:", error);
+    process.exit(1);
+  }
+};
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

@@ -1,13 +1,16 @@
 const express = require("express");
 
 const protect = require("../middleware/authMiddleware");
-
+const validate = require("../middleware/validateMiddleware");
+const { createTaskSchema } = require("../validators/taskValidator");
+const { updateTaskSchema } = require("../validators/taskValidator");
 const {
   createTask,
   getProjectTasks,
   getTask,
   updateTask,
-  deleteTask,updateTaskPosition
+  deleteTask,
+  updateTaskPosition
 } = require("../controllers/taskController");
 
 const router = express.Router();
@@ -15,6 +18,7 @@ const router = express.Router();
 router.post(
   "/project/:projectId",
   protect,
+  validate(createTaskSchema),
   createTask
 );
 
@@ -33,6 +37,7 @@ router.get(
 router.patch(
   "/:taskId",
   protect,
+  validate(updateTaskSchema),
   updateTask
 );
 

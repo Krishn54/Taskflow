@@ -1,7 +1,9 @@
 const express = require("express");
 
 const protect = require("../middleware/authMiddleware");
-
+const validate = require("../middleware/validateMiddleware");
+const { createProjectSchema } = require("../validators/projectValidator");
+const { updateProjectSchema } = require("../validators/projectValidator");
 const {
   createProject,
   getWorkspaceProjects,
@@ -16,6 +18,7 @@ const router = express.Router();
 router.post(
   "/workspace/:workspaceId",
   protect,
+  validate(createProjectSchema),
   createProject
 );
 
@@ -35,6 +38,7 @@ router.get(
 router.patch(
   "/:projectId",
   protect,
+  validate(updateProjectSchema),
   updateProject
 );
 
