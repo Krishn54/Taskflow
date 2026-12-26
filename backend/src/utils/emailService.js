@@ -1,6 +1,7 @@
 
 const nodemailer = require("nodemailer");
 
+
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST || "smtp-relay.brevo.com",
   port: Number(process.env.EMAIL_PORT) || 587,
@@ -9,12 +10,19 @@ const transporter = nodemailer.createTransport({
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 20000,
 });
 
 const verifyEmailService = async () => {
+  console.log("Checking Brevo SMTP connection...");
+
   await transporter.verify();
+
   console.log("Email service connected successfully");
 };
+
 
 const sendPasswordResetEmail = async (email, resetLink) => {
   try {
