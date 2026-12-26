@@ -2,7 +2,9 @@
 const nodemailer = require("nodemailer");
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: process.env.EMAIL_HOST || "smtp-relay.brevo.com",
+  port: Number(process.env.EMAIL_PORT) || 587,
+  secure: Number(process.env.EMAIL_PORT) === 465,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
@@ -17,7 +19,7 @@ const verifyEmailService = async () => {
 const sendPasswordResetEmail = async (email, resetLink) => {
   try {
     await transporter.sendMail({
-      from: `"TaskFlow" <${process.env.EMAIL_USER}>`,
+      from: `"TaskFlow" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
       to: email,
       subject: "Reset your TaskFlow password",
       html: `
