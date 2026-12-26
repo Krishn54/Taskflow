@@ -20,15 +20,17 @@ const startServer = async () => {
   await connectDB();
   await connectRedis();
 
-  try {
-    await verifyEmailService();
-  } catch (error) {
-    console.error("Email service unavailable:", error.message);
-  }
-
   server.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
+
+  verifyEmailService()
+    .then(() => {
+      console.log("Email service connected successfully");
+    })
+    .catch((error) => {
+      console.error("Email service unavailable:", error.message);
+    });
 };
 
 startServer().catch((error) => {
