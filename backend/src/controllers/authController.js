@@ -166,7 +166,7 @@ const forgotPassword = async (req, res) => {
 };
 const resetPassword = async (req, res) => {
   try {
-    const { token } = req.params;
+    const token = req.query.token;
     const { password } = req.body;
 
     if (!token) {
