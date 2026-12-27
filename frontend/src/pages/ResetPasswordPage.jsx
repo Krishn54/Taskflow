@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   LockKeyhole,
   Eye,
@@ -17,7 +17,8 @@ import Footer from "../components/Footer";
 import api from "../services/api";
 
 export default function ResetPasswordPage() {
-  const { token } = useParams();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
   const navigate = useNavigate();
 
   const [password, setPassword] = useState("");
@@ -60,10 +61,10 @@ export default function ResetPasswordPage() {
       setLoading(true);
 
       const response = await api.post(
-        `/auth/reset-password/${token}`,
-        {
+        `/auth/reset-password?token=${encodeURIComponent(token)}`,
+          {
           password,
-        }
+          }
       );
 
       setMessage(
