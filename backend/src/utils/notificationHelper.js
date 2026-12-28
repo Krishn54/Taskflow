@@ -7,7 +7,7 @@ const createNotification = async ({
   type,
   message,
   task = null,
-  project = null
+  project = null,
 }) => {
   try {
     const notification = await Notification.findOneAndUpdate(
@@ -20,14 +20,14 @@ const createNotification = async ({
           type,
           message,
           task,
-          project
-        }
+          project,
+        },
       },
       {
         returnDocument: "after",
         upsert: true,
-        runValidators: true
-      }
+        runValidators: true,
+      },
     );
 
     return notification;

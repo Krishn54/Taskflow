@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { MessageSquare, Send } from "lucide-react";
 import api from "../services/api.js";
@@ -16,9 +15,7 @@ export default function TaskComments({ taskId }) {
       const response = await api.get(`/comments/task/${taskId}`);
       setComments(response.data.comments || []);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to load comments"
-      );
+      setError(err.response?.data?.message || "Unable to load comments");
     } finally {
       setLoading(false);
     }
@@ -28,24 +25,24 @@ export default function TaskComments({ taskId }) {
     fetchComments();
   }, [taskId]);
   useEffect(() => {
-  const handleNewComment = ({ taskId: eventTaskId, comment }) => {
-    if (eventTaskId !== taskId) return;
+    const handleNewComment = ({ taskId: eventTaskId, comment }) => {
+      if (eventTaskId !== taskId) return;
 
-    setComments((prev) => {
-      if (prev.some((item) => item._id === comment._id)) {
-        return prev;
-      }
+      setComments((prev) => {
+        if (prev.some((item) => item._id === comment._id)) {
+          return prev;
+        }
 
-      return [...prev, comment];
-    });
-  };
+        return [...prev, comment];
+      });
+    };
 
-  socket.on("newComment", handleNewComment);
+    socket.on("newComment", handleNewComment);
 
-  return () => {
-    socket.off("newComment", handleNewComment);
-  };
-}, [taskId]);
+    return () => {
+      socket.off("newComment", handleNewComment);
+    };
+  }, [taskId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -56,17 +53,14 @@ export default function TaskComments({ taskId }) {
       setSubmitting(true);
       setError("");
 
-      const response = await api.post(
-        `/comments/task/${taskId}`,
-        { content: content.trim() }
-      );
+      const response = await api.post(`/comments/task/${taskId}`, {
+        content: content.trim(),
+      });
 
       setComments((prev) => [...prev, response.data.comment]);
       setContent("");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to add comment"
-      );
+      setError(err.response?.data?.message || "Unable to add comment");
     } finally {
       setSubmitting(false);
     }
@@ -91,10 +85,7 @@ export default function TaskComments({ taskId }) {
       ) : (
         <div className="mb-4 max-h-48 space-y-3 overflow-y-auto">
           {comments.map((comment) => (
-            <div
-              key={comment._id}
-              className="rounded-lg bg-white/5 p-3"
-            >
+            <div key={comment._id} className="rounded-lg bg-white/5 p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-violet-300">
                   {comment.user?.name || "Unknown user"}
@@ -105,7 +96,7 @@ export default function TaskComments({ taskId }) {
                 </span>
               </div>
 
-              <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-slate-300">
+              <p className="mt-2 whitespace-pre-wrap wrap-break-word text-xs leading-5 text-slate-300">
                 {comment.content}
               </p>
             </div>
@@ -113,9 +104,7 @@ export default function TaskComments({ taskId }) {
         </div>
       )}
 
-      {error && (
-        <p className="mb-3 text-xs text-rose-400">{error}</p>
-      )}
+      {error && <p className="mb-3 text-xs text-rose-400">{error}</p>}
 
       <form onSubmit={handleSubmit} className="flex gap-2">
         <input

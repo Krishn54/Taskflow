@@ -10,7 +10,7 @@ const {
   getMyProjects,
   getProject,
   updateProject,
-  deleteProject
+  deleteProject,
 } = require("../controllers/projectController");
 
 const router = express.Router();
@@ -19,33 +19,20 @@ router.post(
   "/workspace/:workspaceId",
   protect,
   validate(createProjectSchema),
-  createProject
+  createProject,
 );
 
-router.get(
-  "/workspace/:workspaceId",
-  protect,
-  getWorkspaceProjects
-);
-router.get("/my",protect,getMyProjects);
-router.get(
-  "/:projectId",
-  protect,
-  getProject
-);
-
+router.get("/workspace/:workspaceId", protect, getWorkspaceProjects);
+router.get("/my", protect, getMyProjects);
+router.get("/:projectId", protect, getProject);
 
 router.patch(
   "/:projectId",
   protect,
   validate(updateProjectSchema),
-  updateProject
+  updateProject,
 );
 
-router.delete(
-  "/:projectId",
-  protect,
-  deleteProject
-);
+router.delete("/:projectId", protect, deleteProject);
 
 module.exports = router;

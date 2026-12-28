@@ -1,4 +1,3 @@
-
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const Workspace = require("../models/Workspace");
@@ -62,10 +61,7 @@ const initializeSocket = (server) => {
 
         const workspace = await Workspace.exists({
           _id: workspaceId,
-          $or: [
-            { owner: socket.userId },
-            { "members.user": socket.userId },
-          ],
+          $or: [{ owner: socket.userId }, { "members.user": socket.userId }],
         });
 
         if (!workspace) {

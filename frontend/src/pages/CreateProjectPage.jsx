@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -33,8 +32,7 @@ export default function CreateProjectPage() {
       try {
         const response = await api.get("/workspaces/my");
 
-        const userWorkspaces =
-          response.data.workspaces || [];
+        const userWorkspaces = response.data.workspaces || [];
 
         setWorkspaces(userWorkspaces);
 
@@ -44,10 +42,7 @@ export default function CreateProjectPage() {
       } catch (error) {
         console.error(error);
 
-        setError(
-          error.response?.data?.message ||
-            "Failed to load workspaces."
-        );
+        setError(error.response?.data?.message || "Failed to load workspaces.");
       } finally {
         setLoadingWorkspaces(false);
       }
@@ -73,22 +68,16 @@ export default function CreateProjectPage() {
       setSubmitting(true);
       setError("");
 
-      await api.post(
-        `/projects/workspace/${workspaceId}`,
-        {
-          name: name.trim(),
-          description: description.trim(),
-        }
-      );
+      await api.post(`/projects/workspace/${workspaceId}`, {
+        name: name.trim(),
+        description: description.trim(),
+      });
 
       navigate("/projects");
     } catch (error) {
       console.error(error);
 
-      setError(
-        error.response?.data?.message ||
-          "Failed to create project."
-      );
+      setError(error.response?.data?.message || "Failed to create project.");
     } finally {
       setSubmitting(false);
     }
@@ -100,7 +89,6 @@ export default function CreateProjectPage() {
 
       <main className="flex flex-1 items-center justify-center px-6 py-16">
         <section className="w-full max-w-3xl">
-
           {/* Back Navigation */}
           <Link
             to="/projects"
@@ -121,8 +109,8 @@ export default function CreateProjectPage() {
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
-              Give your project a name, add some details, and
-              choose the workspace where your team will collaborate.
+              Give your project a name, add some details, and choose the
+              workspace where your team will collaborate.
             </p>
           </div>
 
@@ -138,9 +126,7 @@ export default function CreateProjectPage() {
               </div>
 
               <div>
-                <h2 className="font-semibold text-white">
-                  Project Details
-                </h2>
+                <h2 className="font-semibold text-white">Project Details</h2>
                 <p className="mt-1 text-xs text-slate-500">
                   Enter the basic information for your project.
                 </p>
@@ -207,17 +193,12 @@ export default function CreateProjectPage() {
 
               {loadingWorkspaces ? (
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#09090F] px-4 py-3 text-sm text-slate-400">
-                  <Loader2
-                    size={16}
-                    className="animate-spin text-violet-400"
-                  />
+                  <Loader2 size={16} className="animate-spin text-violet-400" />
                   Loading workspaces...
                 </div>
               ) : workspaces.length === 0 ? (
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
-                  <p className="text-sm text-amber-400">
-                    No workspace found.
-                  </p>
+                  <p className="text-sm text-amber-400">No workspace found.</p>
 
                   <Link
                     to="/workspaces/new"
@@ -235,10 +216,7 @@ export default function CreateProjectPage() {
                   className="w-full rounded-xl border border-white/10 bg-[#09090F] px-4 py-3 text-sm text-slate-300 outline-none transition focus:border-violet-500"
                 >
                   {workspaces.map((workspace) => (
-                    <option
-                      key={workspace._id}
-                      value={workspace._id}
-                    >
+                    <option key={workspace._id} value={workspace._id}>
                       {workspace.name}
                     </option>
                   ))}
@@ -264,9 +242,7 @@ export default function CreateProjectPage() {
               <button
                 type="submit"
                 disabled={
-                  submitting ||
-                  loadingWorkspaces ||
-                  workspaces.length === 0
+                  submitting || loadingWorkspaces || workspaces.length === 0
                 }
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-violet-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-950/20 transition hover:-translate-y-0.5 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >

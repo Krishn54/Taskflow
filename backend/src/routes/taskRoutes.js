@@ -10,7 +10,7 @@ const {
   getTask,
   updateTask,
   deleteTask,
-  updateTaskPosition
+  updateTaskPosition,
 } = require("../controllers/taskController");
 
 const router = express.Router();
@@ -19,38 +19,17 @@ router.post(
   "/project/:projectId",
   protect,
   validate(createTaskSchema),
-  createTask
+  createTask,
 );
 
-router.get(
-  "/project/:projectId",
-  protect,
-  getProjectTasks
-);
+router.get("/project/:projectId", protect, getProjectTasks);
 
-router.get(
-  "/:taskId",
-  protect,
-  getTask
-);
+router.get("/:taskId", protect, getTask);
 
-router.patch(
-  "/:taskId",
-  protect,
-  validate(updateTaskSchema),
-  updateTask
-);
+router.patch("/:taskId", protect, validate(updateTaskSchema), updateTask);
 
-router.delete(
-  "/:taskId",
-  protect,
-  deleteTask
-);
+router.delete("/:taskId", protect, deleteTask);
 
-router.patch(
-  "/:taskId/position",
-  protect,
-  updateTaskPosition
-);
+router.patch("/:taskId/position", protect, updateTaskPosition);
 
 module.exports = router;

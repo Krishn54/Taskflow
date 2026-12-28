@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -19,15 +18,10 @@ export default function TaskCard({
   handleDeleteTask,
   handleEditTask,
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({
-    id: task._id,
-  });
+  const { attributes, listeners, setNodeRef, transform, transition } =
+    useSortable({
+      id: task._id,
+    });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -50,9 +44,7 @@ export default function TaskCard({
     setEditPriority(task.priority || "medium");
 
     setEditDueDate(
-      task.dueDate
-        ? new Date(task.dueDate).toISOString().split("T")[0]
-        : ""
+      task.dueDate ? new Date(task.dueDate).toISOString().split("T")[0] : "",
     );
   };
 
@@ -68,7 +60,7 @@ export default function TaskCard({
         editDescription,
         editAssignedTo,
         editPriority,
-        editDueDate || null
+        editDueDate || null,
       );
 
       setEditingTask(false);
@@ -133,9 +125,7 @@ export default function TaskCard({
 
         <select
           value={task.status}
-          onChange={(e) =>
-            handleStatusChange(task._id, e.target.value)
-          }
+          onChange={(e) => handleStatusChange(task._id, e.target.value)}
           onPointerDown={(e) => e.stopPropagation()}
           className="w-full rounded-lg border border-white/10 bg-[#09090F] px-3 py-2 text-xs font-medium text-slate-300 outline-none transition focus:border-violet-500"
         >
@@ -204,9 +194,7 @@ export default function TaskCard({
           className="mt-4 space-y-3 border-t border-white/10 pt-4"
           onPointerDown={(e) => e.stopPropagation()}
         >
-          <h4 className="text-sm font-semibold text-white">
-            Edit Task
-          </h4>
+          <h4 className="text-sm font-semibold text-white">Edit Task</h4>
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-400">
@@ -246,10 +234,7 @@ export default function TaskCard({
               <option value="">Unassigned</option>
 
               {workspaceMembers.map((member) => (
-                <option
-                  key={member.user._id}
-                  value={member.user._id}
-                >
+                <option key={member.user._id} value={member.user._id}>
                   {member.user.name}
                 </option>
               ))}
@@ -311,7 +296,7 @@ export default function TaskCard({
         </div>
       )}
       {/* Comments */}
-<TaskComments taskId={task._id} />
+      <TaskComments taskId={task._id} />
     </div>
   );
 }

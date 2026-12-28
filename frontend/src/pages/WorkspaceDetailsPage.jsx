@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -25,6 +24,7 @@ export default function WorkspaceDetailsPage() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("member");
   const [addingMember, setAddingMember] = useState(false);
+  const [removingMemberId, setRemovingMemberId] = useState(null);
   const [memberError, setMemberError] = useState("");
 
   const fetchWorkspace = async () => {
@@ -32,18 +32,13 @@ export default function WorkspaceDetailsPage() {
       setLoading(true);
       setError("");
 
-      const response = await api.get(
-        `/workspaces/${workspaceId}`
-      );
+      const response = await api.get(`/workspaces/${workspaceId}`);
 
       setWorkspace(response.data.workspace);
     } catch (error) {
       console.error("Workspace fetch error:", error);
 
-      setError(
-        error.response?.data?.message ||
-          "Failed to load workspace."
-      );
+      setError(error.response?.data?.message || "Failed to load workspace.");
     } finally {
       setLoading(false);
     }
@@ -65,13 +60,10 @@ export default function WorkspaceDetailsPage() {
       setAddingMember(true);
       setMemberError("");
 
-      const response = await api.post(
-        `/workspaces/${workspaceId}/members`,
-        {
-          email,
-          role,
-        }
-      );
+      const response = await api.post(`/workspaces/${workspaceId}/members`, {
+        email,
+        role,
+      });
 
       setWorkspace(response.data.workspace);
       setEmail("");
@@ -79,12 +71,35 @@ export default function WorkspaceDetailsPage() {
     } catch (error) {
       console.error("Add member error:", error);
 
-      setMemberError(
-        error.response?.data?.message ||
-          "Failed to add member."
-      );
+      setMemberError(error.response?.data?.message || "Failed to add member.");
     } finally {
       setAddingMember(false);
+    }
+  };
+
+  const handleRemoveMember = async (memberId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this member from the workspace?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setRemovingMemberId(memberId);
+
+      const response = await api.delete(
+        `/workspaces/${workspaceId}/members/${memberId}`,
+      );
+
+      setWorkspace(response.data.workspace);
+    } catch (error) {
+      console.error("Remove member error:", error);
+
+      setMemberError(
+        error.response?.data?.message || "Failed to remove member.",
+      );
+    } finally {
+      setRemovingMemberId(null);
     }
   };
 
@@ -138,9 +153,7 @@ export default function WorkspaceDetailsPage() {
               Something went wrong
             </h1>
 
-            <p className="mt-3 text-sm text-rose-400">
-              {error}
-            </p>
+            <p className="mt-3 text-sm text-rose-400">{error}</p>
 
             <Link
               to="/projects"
@@ -165,7 +178,6 @@ export default function WorkspaceDetailsPage() {
 
       <main className="flex-1">
         <section className="mx-auto max-w-7xl px-6 py-10 sm:px-8">
-
           {/* Back Navigation */}
           <Link
             to="/projects"
@@ -201,9 +213,7 @@ export default function WorkspaceDetailsPage() {
                 <p className="text-xl font-bold text-white">
                   {workspace.members?.length || 0}
                 </p>
-                <p className="text-xs text-slate-500">
-                  Total Members
-                </p>
+                <p className="text-xs text-slate-500">Total Members</p>
               </div>
             </div>
           </div>
@@ -301,9 +311,7 @@ export default function WorkspaceDetailsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-violet-500/20 to-indigo-500/20 text-lg font-bold text-violet-300">
-                          {(member.user?.name || "?")
-                            .charAt(0)
-                            .toUpperCase()}
+                          {(member.user?.name || "?").charAt(0).toUpperCase()}
                         </div>
 
                         <div className="min-w-0">
@@ -318,23 +326,33 @@ export default function WorkspaceDetailsPage() {
                       </div>
                     </div>
 
-                    <div className="mt-5 border-t border-white/10 pt-4">
+                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold capitalize ${getRoleStyle(member.role)}`}
                       >
                         {getRoleIcon(member.role)}
                         {member.role}
                       </span>
+
+                      {member.role !== "owner" && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMember(member.user?._id)}
+                          disabled={removingMemberId === member.user?._id}
+                          className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-400 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {removingMemberId === member.user?._id
+                            ? "Removing..."
+                            : "Remove"}
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="mt-6 rounded-2xl border border-dashed border-white/10 bg-[#11111B]/50 px-6 py-12 text-center">
-                <Users
-                  size={30}
-                  className="mx-auto text-slate-600"
-                />
+                <Users size={30} className="mx-auto text-slate-600" />
 
                 <h3 className="mt-4 font-semibold text-white">
                   No members found

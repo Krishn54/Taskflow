@@ -47,8 +47,7 @@ export default function LoginPage() {
       navigate(redirectTo, { replace: true });
     } catch (error) {
       setError(
-        error.response?.data?.message ||
-          "Login failed. Please try again."
+        error.response?.data?.message || "Login failed. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -73,8 +72,8 @@ export default function LoginPage() {
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-slate-400">
-            Log in to TaskFlow and continue managing your projects
-            and team collaboration.
+            Log in to TaskFlow and continue managing your projects and team
+            collaboration.
           </p>
 
           {error && (
@@ -148,16 +147,10 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-slate-300"
                 >
-                  {showPassword ? (
-                    <EyeOff size={17} />
-                  ) : (
-                    <Eye size={17} />
-                  )}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             </div>

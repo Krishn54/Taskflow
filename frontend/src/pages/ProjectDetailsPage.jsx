@@ -286,13 +286,11 @@ export default function ProjectDetailsPage() {
   };
 
   // Drag start
-const handleDragStart = (event) => {
-  const draggedTask = tasks.find(
-    (task) => task._id === event.active.id
-  );
+  const handleDragStart = (event) => {
+    const draggedTask = tasks.find((task) => task._id === event.active.id);
 
-  setActiveTask(draggedTask || null);
-};
+    setActiveTask(draggedTask || null);
+  };
 
   // Drag cancel
   const handleDragCancel = () => {
@@ -301,7 +299,6 @@ const handleDragStart = (event) => {
 
   // Drag end
   const handleDragEnd = async ({ active, over }) => {
-
     if (!over) {
       setActiveTask(null);
       return;

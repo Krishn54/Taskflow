@@ -5,27 +5,15 @@ const protect = require("../middleware/authMiddleware");
 const {
   getMyNotifications,
   getUnreadNotifications,
-  markNotificationAsRead
+  markNotificationAsRead,
 } = require("../controllers/notificationController");
 
 const router = express.Router();
 
-router.get(
-  "/",
-  protect,
-  getMyNotifications
-);
+router.get("/", protect, getMyNotifications);
 
-router.get(
-  "/unread",
-  protect,
-  getUnreadNotifications
-);
+router.get("/unread", protect, getUnreadNotifications);
 
-router.patch(
-  "/:notificationId/read",
-  protect,
-  markNotificationAsRead
-);
+router.patch("/:notificationId/read", protect, markNotificationAsRead);
 
 module.exports = router;

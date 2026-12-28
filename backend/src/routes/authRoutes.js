@@ -4,7 +4,7 @@ const {
   registerUser,
   loginUser,
   forgotPassword,
-  resetPassword
+  resetPassword,
 } = require("../controllers/authController");
 
 const router = express.Router();

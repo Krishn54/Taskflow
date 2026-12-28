@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import {
@@ -46,7 +45,7 @@ export default function RegisterPage() {
     } catch (error) {
       setError(
         error.response?.data?.message ||
-          "Registration failed. Please try again."
+          "Registration failed. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -58,14 +57,12 @@ export default function RegisterPage() {
       <Navbar />
 
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-14">
-
         {/* Background Glows */}
         <div className="pointer-events-none absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-violet-600/10 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full bg-indigo-600/10 blur-[120px]" />
 
         {/* Registration Card */}
         <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#11111B]/95 p-7 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-9">
-
           {/* Logo */}
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-indigo-600 text-xl font-bold text-white shadow-lg shadow-violet-950/30">
             T
@@ -77,8 +74,8 @@ export default function RegisterPage() {
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-slate-400">
-            Get started with TaskFlow and organize your projects
-            and team collaboration.
+            Get started with TaskFlow and organize your projects and team
+            collaboration.
           </p>
 
           {/* Error */}
@@ -90,7 +87,6 @@ export default function RegisterPage() {
 
           {/* Registration Form */}
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-
             {/* Full Name */}
             <div>
               <label
@@ -176,19 +172,11 @@ export default function RegisterPage() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPassword((prev) => !prev)
-                  }
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-slate-300"
                 >
-                  {showPassword ? (
-                    <EyeOff size={17} />
-                  ) : (
-                    <Eye size={17} />
-                  )}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
 

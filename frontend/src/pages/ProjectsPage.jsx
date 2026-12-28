@@ -1,12 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FolderKanban,
-  Plus,
-  ArrowRight,
-  Layers3,
-} from "lucide-react";
+import { FolderKanban, Plus, ArrowRight, Layers3 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -29,10 +23,7 @@ export default function ProjectsPage() {
       } catch (error) {
         console.error(error);
 
-        setError(
-          error.response?.data?.message ||
-            "Failed to load projects."
-        );
+        setError(error.response?.data?.message || "Failed to load projects.");
       } finally {
         setLoading(false);
       }
@@ -61,8 +52,8 @@ export default function ProjectsPage() {
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
-                Manage all your projects in one place. Create new
-                projects or open existing ones.
+                Manage all your projects in one place. Create new projects or
+                open existing ones.
               </p>
             </div>
 
@@ -125,9 +116,8 @@ export default function ProjectsPage() {
                 </h3>
 
                 <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-400">
-                  Create your first project and start organizing
-                  your tasks. Keep your team's work structured
-                  and moving forward.
+                  Create your first project and start organizing your tasks.
+                  Keep your team's work structured and moving forward.
                 </p>
 
                 <Link
@@ -202,8 +192,7 @@ export default function ProjectsPage() {
                     </h3>
 
                     <p className="mt-1 text-sm text-slate-400">
-                      Start a new project and bring your next idea
-                      to life.
+                      Start a new project and bring your next idea to life.
                     </p>
                   </div>
                 </div>

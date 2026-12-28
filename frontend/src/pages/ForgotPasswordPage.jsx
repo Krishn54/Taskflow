@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -40,7 +39,7 @@ export default function ForgotPasswordPage() {
 
       setMessage(
         response.data.message ||
-          "If an account exists with this email, a reset link has been sent."
+          "If an account exists with this email, a reset link has been sent.",
       );
 
       setEmail("");
@@ -49,7 +48,7 @@ export default function ForgotPasswordPage() {
 
       setError(
         error.response?.data?.message ||
-          "Something went wrong. Please try again."
+          "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -61,14 +60,12 @@ export default function ForgotPasswordPage() {
       <Navbar />
 
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-16">
-
         {/* Background Glows */}
         <div className="pointer-events-none absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-violet-600/10 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full bg-indigo-600/10 blur-[120px]" />
 
         {/* Card */}
         <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#11111B]/95 p-7 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-9">
-
           {/* Icon */}
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-500/20 bg-violet-500/10">
             <KeyRound size={26} className="text-violet-400" />
@@ -81,8 +78,8 @@ export default function ForgotPasswordPage() {
             </h1>
 
             <p className="mt-3 text-sm leading-6 text-slate-400">
-              No worries. Enter your registered email address
-              and we'll send you a link to reset your password.
+              No worries. Enter your registered email address and we'll send you
+              a link to reset your password.
             </p>
           </div>
 

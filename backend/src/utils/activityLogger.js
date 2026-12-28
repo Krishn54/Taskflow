@@ -1,18 +1,13 @@
 const Activity = require("../models/Activity");
 const { getIO } = require("../socket/socket");
 
-const logActivity = async ({
-  task,
-  user,
-  action,
-  details = ""
-}) => {
+const logActivity = async ({ task, user, action, details = "" }) => {
   try {
     const activity = await Activity.create({
       task,
       user,
       action,
-      details
+      details,
     });
 
     await activity.populate("user", "name email");
@@ -24,10 +19,7 @@ const logActivity = async ({
 
     return activity;
   } catch (error) {
-    console.error(
-      "Activity logging failed:",
-      error.message
-    );
+    console.error("Activity logging failed:", error.message);
 
     return null;
   }

@@ -1,13 +1,6 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  Users,
-  ArrowLeft,
-  ArrowRight,
-  Loader2,
-  Layers3,
-} from "lucide-react";
+import { Users, ArrowLeft, ArrowRight, Loader2, Layers3 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -40,10 +33,7 @@ export default function CreateWorkspacePage() {
     } catch (error) {
       console.error(error);
 
-      setError(
-        error.response?.data?.message ||
-          "Failed to create workspace."
-      );
+      setError(error.response?.data?.message || "Failed to create workspace.");
     } finally {
       setLoading(false);
     }
@@ -55,7 +45,6 @@ export default function CreateWorkspacePage() {
 
       <main className="flex flex-1 items-center justify-center px-6 py-16">
         <section className="w-full max-w-3xl">
-
           {/* Back Navigation */}
           <Link
             to="/projects"
@@ -76,8 +65,8 @@ export default function CreateWorkspacePage() {
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
-              Create a workspace to organize your projects,
-              manage your team, and keep your work in one place.
+              Create a workspace to organize your projects, manage your team,
+              and keep your work in one place.
             </p>
           </div>
 
@@ -92,9 +81,7 @@ export default function CreateWorkspacePage() {
               </div>
 
               <div>
-                <h2 className="font-semibold text-white">
-                  Workspace Details
-                </h2>
+                <h2 className="font-semibold text-white">Workspace Details</h2>
                 <p className="mt-1 text-xs text-slate-500">
                   Start by giving your workspace a name.
                 </p>
@@ -163,8 +150,8 @@ export default function CreateWorkspacePage() {
             <Users size={17} className="mt-0.5 shrink-0 text-violet-400" />
 
             <p className="text-xs leading-5 text-slate-500">
-              After creating your workspace, you can add team members
-              and assign them appropriate roles.
+              After creating your workspace, you can add team members and assign
+              them appropriate roles.
             </p>
           </div>
         </section>

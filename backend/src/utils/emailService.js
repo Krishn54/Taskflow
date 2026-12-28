@@ -1,6 +1,4 @@
-
 const nodemailer = require("nodemailer");
-
 
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST || "smtp-relay.brevo.com",
@@ -22,7 +20,6 @@ const verifyEmailService = async () => {
 
   console.log("Email service connected successfully");
 };
-
 
 const sendPasswordResetEmail = async (email, resetLink) => {
   try {

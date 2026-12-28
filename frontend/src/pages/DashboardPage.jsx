@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   FolderKanban,
@@ -21,77 +20,69 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-useEffect(() => {
-  const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-      const [workspaceResponse, activitiesResponse] =
-        await Promise.all([
+        const [workspaceResponse, activitiesResponse] = await Promise.all([
           api.get("/workspaces/my"),
           api.get("/activities"),
         ]);
 
-      const workspaces =
-        workspaceResponse.data.workspaces || [];
+        const workspaces = workspaceResponse.data.workspaces || [];
 
-      setActiveWorkspace(workspaces[0] || null);
+        setActiveWorkspace(workspaces[0] || null);
 
-      setActivities(
-        activitiesResponse.data.activities || []
-      );
+        setActivities(activitiesResponse.data.activities || []);
 
-      if (workspaces.length === 0) {
-        setProjects([]);
-        return;
+        if (workspaces.length === 0) {
+          setProjects([]);
+          return;
+        }
+
+        const workspaceId = workspaces[0]._id;
+
+        const projectsResponse = await api.get(
+          `/projects/workspace/${workspaceId}`,
+        );
+
+        setProjects(projectsResponse.data.projects || []);
+      } catch (error) {
+        console.error("DASHBOARD ERROR:", error);
+
+        setError(
+          error.response?.data?.message || "Failed to load dashboard data.",
+        );
+      } finally {
+        setLoading(false);
       }
+    };
 
-      const workspaceId = workspaces[0]._id;
-
-      const projectsResponse = await api.get(
-        `/projects/workspace/${workspaceId}`
-      );
-
-      setProjects(
-        projectsResponse.data.projects || []
-      );
-
-    } catch (error) {
-      console.error("DASHBOARD ERROR:", error);
-
-      setError(
-        error.response?.data?.message ||
-          "Failed to load dashboard data."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchDashboardData();
-}, []);
+    fetchDashboardData();
+  }, []);
 
   // Listen for real-time activity updates
-useEffect(() => {
-  const handleActivityCreated = (activity) => {
-    setActivities((prevActivities) => {
-      const alreadyExists = prevActivities.some(
-        (item) => item._id === activity._id
-      );
+  useEffect(() => {
+    const handleActivityCreated = (activity) => {
+      setActivities((prevActivities) => {
+        const alreadyExists = prevActivities.some(
+          (item) => item._id === activity._id,
+        );
 
-      if (alreadyExists) return prevActivities;
+        if (alreadyExists) return prevActivities;
 
-      return [activity, ...prevActivities];
-    });
-  };
+        return [activity, ...prevActivities];
+      });
+    };
 
-  socket.on("activityCreated", handleActivityCreated);
+    socket.on("activityCreated", handleActivityCreated);
 
-  return () => {
-    socket.off("activityCreated", handleActivityCreated);
-  };
-}, []);
+    return () => {
+      socket.off("activityCreated", handleActivityCreated);
+    };
+  }, []);
 
   const totalProjects = projects.length;
 
@@ -115,8 +106,8 @@ useEffect(() => {
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
-                Manage your projects, monitor team activity, and
-                keep your work moving forward.
+                Manage your projects, monitor team activity, and keep your work
+                moving forward.
               </p>
 
               {activeWorkspace && (
@@ -264,9 +255,8 @@ useEffect(() => {
                     </h3>
 
                     <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
-                      You haven't created any projects yet.
-                      Create your first project to organize tasks
-                      and collaborate with your team.
+                      You haven't created any projects yet. Create your first
+                      project to organize tasks and collaborate with your team.
                     </p>
 
                     <Link
@@ -360,19 +350,14 @@ useEffect(() => {
                         </div>
 
                         <span className="whitespace-nowrap text-xs font-medium text-slate-500">
-                          {new Date(
-                            activity.createdAt
-                          ).toLocaleDateString()}
+                          {new Date(activity.createdAt).toLocaleDateString()}
                         </span>
                       </div>
                     </div>
                   ))
                 ) : (
                   <div className="rounded-2xl border border-dashed border-white/15 bg-[#11111B] px-6 py-12 text-center">
-                    <Activity
-                      size={28}
-                      className="mx-auto text-slate-500"
-                    />
+                    <Activity size={28} className="mx-auto text-slate-500" />
 
                     <p className="mt-4 font-medium text-slate-300">
                       No recent activity
@@ -399,8 +384,8 @@ useEffect(() => {
                       </h2>
 
                       <p className="mt-3 max-w-lg text-sm leading-6 text-slate-300">
-                        Create a project, organize tasks, and keep
-                        your team working together.
+                        Create a project, organize tasks, and keep your team
+                        working together.
                       </p>
                     </div>
 

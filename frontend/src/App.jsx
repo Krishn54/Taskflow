@@ -1,4 +1,3 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage.jsx";
@@ -28,15 +27,9 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      <Route
-        path="/forgot-password"
-        element={<ForgotPasswordPage />}
-      />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-      <Route
-        path="/reset-password"
-        element={<ResetPasswordPage />}
-      />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       {/* Protected Routes */}
       <Route

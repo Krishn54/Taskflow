@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   UserRound,
@@ -35,10 +34,7 @@ export default function ProfilePage() {
       } catch (error) {
         console.error("Profile fetch error:", error);
 
-        setError(
-          error.response?.data?.message ||
-            "Failed to load profile"
-        );
+        setError(error.response?.data?.message || "Failed to load profile");
       } finally {
         setLoading(false);
       }
@@ -60,12 +56,9 @@ export default function ProfilePage() {
       setError("");
       setSuccess("");
 
-      const response = await api.patch(
-        "/users/profile",
-        {
-          name: name.trim(),
-        }
-      );
+      const response = await api.patch("/users/profile", {
+        name: name.trim(),
+      });
 
       setUser(response.data.user);
       setName(response.data.user.name);
@@ -75,10 +68,7 @@ export default function ProfilePage() {
     } catch (error) {
       console.error("Update profile error:", error);
 
-      setError(
-        error.response?.data?.message ||
-          "Failed to update profile."
-      );
+      setError(error.response?.data?.message || "Failed to update profile.");
     } finally {
       setSaving(false);
     }
@@ -96,7 +86,6 @@ export default function ProfilePage() {
       <Navbar />
 
       <main className="flex-1">
-
         {/* Page Header */}
         <section className="border-b border-white/5 bg-[#0D0D16]">
           <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8">
@@ -121,7 +110,6 @@ export default function ProfilePage() {
         {/* Main Content */}
         <section className="mx-auto max-w-7xl px-6 py-12 sm:px-8">
           <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-
             {/* Profile Sidebar */}
             <aside className="h-fit rounded-2xl border border-white/10 bg-[#11111B] p-6">
               <div className="flex flex-col items-center text-center">
@@ -145,17 +133,15 @@ export default function ProfilePage() {
 
               <div className="mt-6 border-t border-white/10 pt-5">
                 <p className="text-xs leading-5 text-slate-500">
-                  Keep your account information up to date so your
-                  workspace members can identify you.
+                  Keep your account information up to date so your workspace
+                  members can identify you.
                 </p>
               </div>
             </aside>
 
             {/* Account Information */}
             <div className="space-y-6">
-
               <div className="rounded-2xl border border-white/10 bg-[#11111B] p-6 shadow-xl shadow-black/10 sm:p-8">
-
                 {/* Section Heading */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
@@ -216,17 +202,13 @@ export default function ProfilePage() {
                     onSubmit={handleUpdateProfile}
                     className="mt-8 space-y-6"
                   >
-
                     {/* Name */}
                     <div>
                       <label
                         htmlFor="profile-name"
                         className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300"
                       >
-                        <UserRound
-                          size={15}
-                          className="text-slate-500"
-                        />
+                        <UserRound size={15} className="text-slate-500" />
                         Full Name
                       </label>
 
@@ -235,9 +217,7 @@ export default function ProfilePage() {
                           id="profile-name"
                           type="text"
                           value={name}
-                          onChange={(e) =>
-                            setName(e.target.value)
-                          }
+                          onChange={(e) => setName(e.target.value)}
                           placeholder="Enter your name"
                           className="w-full rounded-xl border border-white/10 bg-[#09090F] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10"
                         />
@@ -251,10 +231,7 @@ export default function ProfilePage() {
                     {/* Email */}
                     <div>
                       <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
-                        <Mail
-                          size={15}
-                          className="text-slate-500"
-                        />
+                        <Mail size={15} className="text-slate-500" />
                         Email Address
                       </label>
 
@@ -272,21 +249,19 @@ export default function ProfilePage() {
                     {/* Joined Date */}
                     <div>
                       <label className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-300">
-                        <CalendarDays
-                          size={15}
-                          className="text-slate-500"
-                        />
+                        <CalendarDays size={15} className="text-slate-500" />
                         Member Since
                       </label>
 
                       <div className="rounded-xl border border-white/5 bg-[#09090F]/70 px-4 py-3 text-sm text-slate-400">
                         {user.createdAt
-                          ? new Date(
-                              user.createdAt
-                            ).toLocaleDateString("en-US", {
-                              month: "long",
-                              year: "numeric",
-                            })
+                          ? new Date(user.createdAt).toLocaleDateString(
+                              "en-US",
+                              {
+                                month: "long",
+                                year: "numeric",
+                              },
+                            )
                           : "—"}
                       </div>
                     </div>
@@ -301,10 +276,7 @@ export default function ProfilePage() {
                         >
                           {saving ? (
                             <>
-                              <Loader2
-                                size={16}
-                                className="animate-spin"
-                              />
+                              <Loader2 size={16} className="animate-spin" />
                               Saving...
                             </>
                           ) : (
@@ -361,14 +333,13 @@ export default function ProfilePage() {
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-slate-500">
-                        Your account is protected using authenticated
-                        access. Keep your login credentials secure.
+                        Your account is protected using authenticated access.
+                        Keep your login credentials secure.
                       </p>
                     </div>
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         </section>

@@ -1,13 +1,7 @@
-
 import { useDroppable } from "@dnd-kit/core";
 import { Layers3 } from "lucide-react";
 
-export default function BoardColumn({
-  id,
-  title,
-  tasks = [],
-  children,
-}) {
+export default function BoardColumn({ id, title, tasks = [], children }) {
   const { setNodeRef, isOver } = useDroppable({
     id,
     data: {
@@ -54,9 +48,7 @@ export default function BoardColumn({
       {/* Column Header */}
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`}
-          />
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`} />
 
           <h3 className="truncate text-sm font-semibold text-slate-200">
             {title}
@@ -84,18 +76,11 @@ export default function BoardColumn({
                 : "border-white/10 bg-white/2"
             }`}
           >
-            <Layers3
-              size={22}
-              className="mb-2 text-slate-600"
-            />
+            <Layers3 size={22} className="mb-2 text-slate-600" />
 
-            <p className="text-xs font-medium text-slate-500">
-              No tasks yet
-            </p>
+            <p className="text-xs font-medium text-slate-500">No tasks yet</p>
 
-            <p className="mt-1 text-[11px] text-slate-600">
-              Drop a task here
-            </p>
+            <p className="mt-1 text-[11px] text-slate-600">Drop a task here</p>
           </div>
         )}
 

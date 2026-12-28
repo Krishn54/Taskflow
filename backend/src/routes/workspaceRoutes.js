@@ -7,8 +7,9 @@ const { addMemberSchema } = require("../validators/workspaceValidator");
 const {
   createWorkspace,
   addMember,
+  removeMember,
   getMyWorkspaces,
-    getWorkspace
+  getWorkspace,
 } = require("../controllers/workspaceController");
 
 const router = express.Router();
@@ -19,8 +20,9 @@ router.post(
   "/:workspaceId/members",
   protect,
   validate(addMemberSchema),
-  addMember
+  addMember,
 );
 router.get("/my", protect, getMyWorkspaces);
 router.get("/:workspaceId", protect, getWorkspace);
+router.delete("/:workspaceId/members/:memberId", protect, removeMember);
 module.exports = router;

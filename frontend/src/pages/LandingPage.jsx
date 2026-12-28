@@ -1,45 +1,44 @@
-
-import { Link } from 'react-router-dom';
-import { Kanban, Users, Bell, Clock } from 'lucide-react';
-import Navbar from '../components/Navbar.jsx';
-import Footer from '../components/Footer.jsx';
-import KanbanPreview from '../components/KanbanPreview.jsx';
+import { Link } from "react-router-dom";
+import { Kanban, Users, Bell, Clock } from "lucide-react";
+import Navbar from "../components/Navbar.jsx";
+import Footer from "../components/Footer.jsx";
+import KanbanPreview from "../components/KanbanPreview.jsx";
 
 const FEATURES = [
   {
     icon: Kanban,
-    title: 'Boards that mirror your workflow',
-    body: 'Columns for backlog, in progress, and done. Drag a card and its status updates everywhere it appears.',
+    title: "Boards that mirror your workflow",
+    body: "Columns for backlog, in progress, and done. Drag a card and its status updates everywhere it appears.",
   },
   {
     icon: Users,
-    title: 'Projects, shared',
-    body: 'Add teammates to a project, assign tasks, and see who owns what without a status meeting.',
+    title: "Projects, shared",
+    body: "Add teammates to a project, assign tasks, and see who owns what without a status meeting.",
   },
   {
     icon: Clock,
-    title: 'Due dates and priority, up front',
-    body: 'Every task carries a priority and a deadline, so the board tells you what matters before you open it.',
+    title: "Due dates and priority, up front",
+    body: "Every task carries a priority and a deadline, so the board tells you what matters before you open it.",
   },
   {
     icon: Bell,
-    title: 'Updates as they happen',
-    body: 'Comments, status changes, and mentions arrive in real time, so nobody refreshes to stay current.',
+    title: "Updates as they happen",
+    body: "Comments, status changes, and mentions arrive in real time, so nobody refreshes to stay current.",
   },
 ];
 
 const STEPS = [
   {
-    title: 'Create a project',
-    body: 'Name it, add a description, and invite the people working on it with you.',
+    title: "Create a project",
+    body: "Name it, add a description, and invite the people working on it with you.",
   },
   {
-    title: 'Break it into tasks',
-    body: 'Set a priority, a due date, and labels for each task, then drop it into a column.',
+    title: "Break it into tasks",
+    body: "Set a priority, a due date, and labels for each task, then drop it into a column.",
   },
   {
-    title: 'Move work forward',
-    body: 'Drag tasks across the board, comment inline, and watch the activity timeline fill in.',
+    title: "Move work forward",
+    body: "Drag tasks across the board, comment inline, and watch the activity timeline fill in.",
   },
 ];
 
@@ -49,14 +48,12 @@ export default function LandingPage() {
       <Navbar />
 
       <main className="flex-1">
-
         {/* Hero */}
         <section className="relative isolate overflow-hidden bg-[#09090F]">
           <div className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-violet-600/20 blur-[120px]" />
           <div className="pointer-events-none absolute -right-40 top-40 h-96 w-96 rounded-full bg-indigo-600/20 blur-[120px]" />
 
           <div className="relative mx-auto grid max-w-7xl gap-14 px-6 pb-24 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-2 lg:items-center lg:gap-16">
-
             {/* Hero content */}
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/10 px-4 py-2 text-xs font-medium tracking-wide text-violet-300">
@@ -72,9 +69,9 @@ export default function LandingPage() {
               </h1>
 
               <p className="mt-7 max-w-lg text-base leading-8 text-slate-400 sm:text-lg">
-                Bring your projects, tasks, and teammates together.
-                Plan smarter, collaborate in real time, and keep
-                every project moving forward.
+                Bring your projects, tasks, and teammates together. Plan
+                smarter, collaborate in real time, and keep every project moving
+                forward.
               </p>
 
               <div className="mt-10 flex flex-wrap items-center gap-5">
@@ -121,7 +118,6 @@ export default function LandingPage() {
           className="relative border-t border-white/5 bg-[#0D0D16] py-24"
         >
           <div className="mx-auto max-w-7xl px-6 sm:px-8">
-
             <div className="max-w-2xl">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-violet-400">
                 Everything in one place
@@ -133,8 +129,8 @@ export default function LandingPage() {
               </h2>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-400">
-                From planning to execution, TaskFlow gives your team
-                the tools to stay organized and make meaningful progress.
+                From planning to execution, TaskFlow gives your team the tools
+                to stay organized and make meaningful progress.
               </p>
             </div>
 
@@ -173,7 +169,6 @@ export default function LandingPage() {
           <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-indigo-600/10 blur-[120px]" />
 
           <div className="relative mx-auto max-w-7xl px-6 sm:px-8">
-
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-violet-400">
                 Simple workflow
@@ -187,8 +182,8 @@ export default function LandingPage() {
               </h2>
 
               <p className="mt-5 text-base leading-7 text-slate-400">
-                Keep your workflow simple. Organize your work, collaborate
-                with your team, and see progress as it happens.
+                Keep your workflow simple. Organize your work, collaborate with
+                your team, and see progress as it happens.
               </p>
             </div>
 
@@ -226,7 +221,6 @@ export default function LandingPage() {
         {/* CTA */}
         <section className="relative overflow-hidden border-t border-white/5 bg-[#0D0D16] px-6 py-24 sm:px-8">
           <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-violet-400/20 bg-linear-to-br from-violet-950 via-[#241044] to-indigo-950 px-8 py-16 text-center shadow-2xl shadow-violet-950/30 sm:px-16 sm:py-20">
-
             <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-violet-500/20 blur-[100px]" />
             <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-indigo-500/20 blur-[100px]" />
 
@@ -240,8 +234,8 @@ export default function LandingPage() {
               </h2>
 
               <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-violet-100/70">
-                Bring your projects, people, and progress together.
-                Start organizing your work with TaskFlow today.
+                Bring your projects, people, and progress together. Start
+                organizing your work with TaskFlow today.
               </p>
 
               <Link
@@ -257,7 +251,6 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-
       </main>
 
       <Footer />

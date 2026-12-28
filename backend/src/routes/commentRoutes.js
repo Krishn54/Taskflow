@@ -4,21 +4,13 @@ const protect = require("../middleware/authMiddleware");
 
 const {
   addComment,
-  getTaskComments
+  getTaskComments,
 } = require("../controllers/commentController");
 
 const router = express.Router();
 
-router.post(
-  "/task/:taskId",
-  protect,
-  addComment
-);
+router.post("/task/:taskId", protect, addComment);
 
-router.get(
-  "/task/:taskId",
-  protect,
-  getTaskComments
-);
+router.get("/task/:taskId", protect, getTaskComments);
 
 module.exports = router;

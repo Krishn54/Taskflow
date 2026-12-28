@@ -26,7 +26,7 @@ app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
   res.json({
-    message: "TaskFlow API is running"
+    message: "TaskFlow API is running",
   });
 });
 

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -62,14 +61,12 @@ export default function ResetPasswordPage() {
 
       const response = await api.post(
         `/auth/reset-password?token=${encodeURIComponent(token)}`,
-          {
+        {
           password,
-          }
+        },
       );
 
-      setMessage(
-        response.data.message || "Password reset successfully."
-      );
+      setMessage(response.data.message || "Password reset successfully.");
 
       setPassword("");
       setConfirmPassword("");
@@ -81,8 +78,7 @@ export default function ResetPasswordPage() {
       console.error("Reset password error:", error);
 
       setError(
-        error.response?.data?.message ||
-          "Invalid or expired reset token."
+        error.response?.data?.message || "Invalid or expired reset token.",
       );
     } finally {
       setLoading(false);
@@ -94,14 +90,12 @@ export default function ResetPasswordPage() {
       <Navbar />
 
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-16">
-
         {/* Background Glows */}
         <div className="pointer-events-none absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-violet-600/10 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full bg-indigo-600/10 blur-[120px]" />
 
         {/* Reset Password Card */}
         <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#11111B]/95 p-7 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-9">
-
           {/* Icon */}
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-500/20 bg-violet-500/10">
             <KeyRound size={26} className="text-violet-400" />
@@ -114,8 +108,8 @@ export default function ResetPasswordPage() {
             </h1>
 
             <p className="mt-3 text-sm leading-6 text-slate-400">
-              Create a new password for your TaskFlow account.
-              Choose a password you haven't used before.
+              Create a new password for your TaskFlow account. Choose a password
+              you haven't used before.
             </p>
           </div>
 
@@ -125,8 +119,8 @@ export default function ResetPasswordPage() {
               role="alert"
               className="mt-6 rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm text-rose-400"
             >
-              Invalid or missing reset token. Please request
-              a new password reset link.
+              Invalid or missing reset token. Please request a new password
+              reset link.
             </div>
           )}
 
@@ -155,7 +149,6 @@ export default function ResetPasswordPage() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-
             {/* New Password */}
             <div>
               <label
@@ -185,19 +178,11 @@ export default function ResetPasswordPage() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPassword((prev) => !prev)
-                  }
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-slate-300"
                 >
-                  {showPassword ? (
-                    <EyeOff size={17} />
-                  ) : (
-                    <Eye size={17} />
-                  )}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
 
@@ -234,13 +219,9 @@ export default function ResetPasswordPage() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowConfirmPassword((prev) => !prev)
-                  }
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
                   aria-label={
-                    showConfirmPassword
-                      ? "Hide password"
-                      : "Show password"
+                    showConfirmPassword ? "Hide password" : "Show password"
                   }
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-slate-300"
                 >

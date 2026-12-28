@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
 
@@ -11,12 +10,10 @@ export default function NotFoundPage() {
       <Navbar />
 
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-20">
-
         {/* Background Glows */}
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/10 blur-[120px]" />
 
         <div className="relative mx-auto max-w-xl text-center">
-
           {/* Icon */}
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-500/20 bg-violet-500/10">
             <Compass size={30} className="text-violet-400" />
@@ -32,8 +29,8 @@ export default function NotFoundPage() {
           </h2>
 
           <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-slate-400 sm:text-base">
-            Sorry, the page you're looking for doesn't exist
-            or may have been moved. Let's get you back on track.
+            Sorry, the page you're looking for doesn't exist or may have been
+            moved. Let's get you back on track.
           </p>
 
           {/* Actions */}

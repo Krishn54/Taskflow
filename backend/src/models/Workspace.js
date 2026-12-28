@@ -5,33 +5,33 @@ const workspaceSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
 
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true
+      required: true,
     },
 
     members: [
       {
         user: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: "User"
+          ref: "User",
         },
 
         role: {
           type: String,
           enum: ["owner", "admin", "member"],
-          default: "member"
-        }
-      }
-    ]
+          default: "member",
+        },
+      },
+    ],
   },
   {
-    timestamps: true
-  }
+    timestamps: true,
+  },
 );
 
 module.exports = mongoose.model("Workspace", workspaceSchema);

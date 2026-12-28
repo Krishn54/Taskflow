@@ -5,24 +5,24 @@ const commentSchema = new mongoose.Schema(
     content: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
 
     task: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Task",
-      required: true
+      required: true,
     },
 
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true
-    }
+      required: true,
+    },
   },
   {
-    timestamps: true
-  }
+    timestamps: true,
+  },
 );
 
 module.exports = mongoose.model("Comment", commentSchema);
